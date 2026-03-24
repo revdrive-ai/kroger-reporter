@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import {
-  BarChart, Bar, XAxis, YAxis, Tooltip, Legend,
+  BarChart, Bar, XAxis, YAxis, Tooltip, Legend, LabelList,
   ResponsiveContainer, CartesianGrid, ReferenceLine, Cell
 } from 'recharts'
 import { Info, ChevronDown, ChevronUp } from 'lucide-react'
@@ -139,10 +139,18 @@ export default function BrandTrendsReport() {
               formatter={(value) => <span className="text-gray-700">{value}</span>}
             />
             <ReferenceLine y={0} stroke="#9ca3af" strokeWidth={1.5} />
-            <Bar dataKey="4-Week" fill={PERIOD_COLORS['4wk']} radius={[3, 3, 0, 0]} />
-            <Bar dataKey="13-Week" fill={PERIOD_COLORS['13wk']} radius={[3, 3, 0, 0]} />
-            <Bar dataKey="26-Week" fill={PERIOD_COLORS['26wk']} radius={[3, 3, 0, 0]} />
-            <Bar dataKey="52-Week" fill={PERIOD_COLORS['52wk']} radius={[3, 3, 0, 0]} />
+            <Bar dataKey="4-Week" fill={PERIOD_COLORS['4wk']} radius={[3, 3, 0, 0]}>
+              <LabelList dataKey="4-Week" position="top" formatter={v => v != null ? `${v > 0 ? '+' : ''}${v.toFixed(1)}%` : ''} style={{ fontSize: 9, fill: '#374151', fontWeight: 600 }} />
+            </Bar>
+            <Bar dataKey="13-Week" fill={PERIOD_COLORS['13wk']} radius={[3, 3, 0, 0]}>
+              <LabelList dataKey="13-Week" position="top" formatter={v => v != null ? `${v > 0 ? '+' : ''}${v.toFixed(1)}%` : ''} style={{ fontSize: 9, fill: '#374151', fontWeight: 600 }} />
+            </Bar>
+            <Bar dataKey="26-Week" fill={PERIOD_COLORS['26wk']} radius={[3, 3, 0, 0]}>
+              <LabelList dataKey="26-Week" position="top" formatter={v => v != null ? `${v > 0 ? '+' : ''}${v.toFixed(1)}%` : ''} style={{ fontSize: 9, fill: '#374151', fontWeight: 600 }} />
+            </Bar>
+            <Bar dataKey="52-Week" fill={PERIOD_COLORS['52wk']} radius={[3, 3, 0, 0]}>
+              <LabelList dataKey="52-Week" position="top" formatter={v => v != null ? `${v > 0 ? '+' : ''}${v.toFixed(1)}%` : ''} style={{ fontSize: 9, fill: '#374151', fontWeight: 600 }} />
+            </Bar>
           </BarChart>
         </ResponsiveContainer>
       </div>
