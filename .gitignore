@@ -1,0 +1,25 @@
+# Dependencies
+frontend/node_modules/
+
+# Build output
+frontend/dist/
+
+# Database
+data/*.db
+
+# Python
+__pycache__/
+*.pyc
+
+# Temp files
+*.ps1
+server_output.txt
+build_output.txt
+output.txt
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Claude local
+.claude/
