@@ -60,14 +60,14 @@ async def import_history():
     return get_import_history()
 
 
-# Mount frontend static files (built React app)
-frontend_dist = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "frontend", "dist")
-if os.path.isdir(frontend_dist):
-    app.mount("/", StaticFiles(directory=frontend_dist, html=True), name="frontend")
+# Mount frontend static files (built React app) — skip on Vercel (handled by vercel.json)
+if not os.environ.get("VERCEL"):
+    frontend_dist = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "frontend", "dist")
+    if os.path.isdir(frontend_dist):
+        app.mount("/", StaticFiles(directory=frontend_dist, html=True), name="frontend")
 
-
-@app.on_event("startup")
-async def open_browser():
-    def _open():
-        webbrowser.open("http://localhost:8501")
-    threading.Timer(1.5, _open).start()
+    @app.on_event("startup")
+    async def open_browser():
+        def _open():
+            webbrowser.open("http://localhost:8501")
+        threading.Timer(1.5, _open).start()

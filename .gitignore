@@ -1,11 +1,11 @@
 # Dependencies
 frontend/node_modules/
 
-# Build output
-frontend/dist/
+# Build output (tracked for Vercel deployment)
+# frontend/dist/
 
-# Database
-data/*.db
+# Database (tracked for Vercel read-only deployment)
+# data/*.db
 
 # Python
 __pycache__/
