@@ -1,7 +1,13 @@
 import sqlite3
 import os
+import asyncio
+import re
 
-# On Vercel, the deploy filesystem is read-only — use /tmp for the DB
+# Turso config — set these env vars to use cloud DB
+TURSO_URL = os.environ.get("TURSO_DATABASE_URL", "")
+TURSO_TOKEN = os.environ.get("TURSO_AUTH_TOKEN", "")
+
+# Local SQLite fallback
 if os.environ.get("VERCEL"):
     DB_DIR = "/tmp"
     DB_PATH = "/tmp/kroger_sales.db"
@@ -10,13 +16,138 @@ else:
     DB_PATH = os.path.join(DB_DIR, "kroger_sales.db")
 
 
-def get_db() -> sqlite3.Connection:
-    os.makedirs(DB_DIR, exist_ok=True)
-    conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA journal_mode=WAL")
-    _create_tables(conn)
-    return conn
+def _use_turso():
+    return bool(TURSO_URL and TURSO_TOKEN)
+
+
+class TursoRow:
+    """Mimics sqlite3.Row for compatibility."""
+    def __init__(self, columns, values):
+        self._columns = columns
+        self._values = values
+        self._map = dict(zip(columns, values))
+
+    def __getitem__(self, key):
+        if isinstance(key, int):
+            return self._values[key]
+        return self._map[key]
+
+    def keys(self):
+        return self._columns
+
+
+class TursoCursor:
+    """Mimics sqlite3.Cursor for compatibility."""
+    def __init__(self, columns, rows):
+        self._rows = [TursoRow(columns, list(r)) for r in rows]
+        self._idx = 0
+        self.description = [(c, None, None, None, None, None, None) for c in columns] if columns else None
+
+    def fetchall(self):
+        return self._rows
+
+    def fetchone(self):
+        if self._idx < len(self._rows):
+            row = self._rows[self._idx]
+            self._idx += 1
+            return row
+        return None
+
+    def __iter__(self):
+        return iter(self._rows)
+
+
+def _run_async(coro):
+    """Run async code from sync context."""
+    try:
+        loop = asyncio.get_running_loop()
+    except RuntimeError:
+        loop = None
+
+    if loop and loop.is_running():
+        # We're inside an async context (FastAPI) — create a new thread
+        import concurrent.futures
+        with concurrent.futures.ThreadPoolExecutor() as pool:
+            future = pool.submit(asyncio.run, coro)
+            return future.result()
+    else:
+        return asyncio.run(coro)
+
+
+class TursoConnection:
+    """Wraps libsql_client to mimic sqlite3.Connection interface."""
+
+    def __init__(self):
+        self.row_factory = TursoRow
+
+    def execute(self, sql, params=None):
+        import libsql_client
+
+        async def _exec():
+            async with libsql_client.create_client(
+                url=TURSO_URL,
+                auth_token=TURSO_TOKEN,
+            ) as client:
+                if params:
+                    # Convert named params (:name) to positional (?)
+                    if isinstance(params, dict):
+                        ordered = []
+                        def replacer(m):
+                            ordered.append(params[m.group(1)])
+                            return '?'
+                        sql_converted = re.sub(r':(\w+)', replacer, sql)
+                        result = await client.execute(
+                            libsql_client.Statement(sql_converted, ordered)
+                        )
+                    elif isinstance(params, (list, tuple)):
+                        result = await client.execute(
+                            libsql_client.Statement(sql, list(params))
+                        )
+                    else:
+                        result = await client.execute(sql)
+                else:
+                    result = await client.execute(sql)
+                return result
+
+        result = _run_async(_exec())
+        columns = result.columns if hasattr(result, 'columns') and result.columns else []
+        rows = result.rows if hasattr(result, 'rows') else []
+        return TursoCursor(columns, rows)
+
+    def executescript(self, sql):
+        """Execute multiple SQL statements."""
+        import libsql_client
+
+        # Split on semicolons, filter empty
+        statements = [s.strip() for s in sql.split(';') if s.strip()]
+
+        async def _exec():
+            async with libsql_client.create_client(
+                url=TURSO_URL,
+                auth_token=TURSO_TOKEN,
+            ) as client:
+                await client.batch(statements)
+
+        _run_async(_exec())
+
+    def commit(self):
+        pass  # Turso auto-commits
+
+    def close(self):
+        pass  # No persistent connection to close
+
+
+def get_db():
+    if _use_turso():
+        conn = TursoConnection()
+        return conn
+    else:
+        os.makedirs(DB_DIR, exist_ok=True)
+        conn = sqlite3.connect(DB_PATH)
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA journal_mode=WAL")
+        _create_tables(conn)
+        return conn
 
 
 def _create_tables(conn: sqlite3.Connection):

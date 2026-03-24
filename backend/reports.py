@@ -836,6 +836,194 @@ def _generate_promo_analysis(cy: dict, ya: dict, detail_cy: list, detail_ya: lis
     return bullets
 
 
+def get_promo_interaction(
+    group1: str,
+    group2: Optional[str] = None,
+    group3: Optional[str] = None,
+    weeks: int = 13,
+    threshold: float = 7.0,
+) -> dict:
+    """Compare promotional behaviour across up to 3 RBP groups."""
+    groups = [g for g in [group1, group2, group3] if g]
+    groups_data = []
+    for g in groups:
+        data = get_promotions_analysis(g, weeks, threshold)
+        groups_data.append({"name": g, "data": data})
+
+    # Build unified chart data keyed by global_week_number
+    # Collect all week numbers across all groups
+    all_gwn: dict[int, dict] = {}
+    for idx, gd in enumerate(groups_data):
+        chart = gd["data"].get("chart_data", [])
+        for pt in chart:
+            gwn = pt["global_week_number"]
+            if gwn not in all_gwn:
+                # Compute calendar start date from week_label
+                wl = pt["week_label"]
+                m = _WEEK_LABEL_RE.search(wl)
+                week_start = None
+                if m:
+                    fy = int(m.group(1))
+                    ws = int(m.group(2))
+                    dates = fiscal_week_to_dates(fy, ws)
+                    if dates:
+                        week_start = dates[0].isoformat()
+                all_gwn[gwn] = {
+                    "global_week_number": gwn,
+                    "week_label": wl,
+                    "week_start_date": week_start,
+                    "in_cy": pt.get("in_cy", False),
+                    "in_ya": pt.get("in_ya", False),
+                }
+            row = all_gwn[gwn]
+            price = pt.get("weighted_avg_price")
+            reg = gd["data"].get("regular_price", 0)
+            depth = round((reg - price) / reg * 100, 1) if (price is not None and reg > 0) else None
+
+            if row.get("in_cy"):
+                row[f"price_g{idx}_cy"] = price
+                row[f"depth_g{idx}_cy"] = depth
+            if row.get("in_ya"):
+                row[f"price_g{idx}_ya"] = price
+                row[f"depth_g{idx}_ya"] = depth
+
+    # Merge units from detail_cy / detail_ya into unified chart
+    for idx, gd in enumerate(groups_data):
+        for detail_key, suffix in [("detail_cy", "_cy"), ("detail_ya", "_ya")]:
+            for w in gd["data"].get(detail_key, []):
+                gwn = w["global_week_number"]
+                if gwn in all_gwn:
+                    all_gwn[gwn][f"units_g{idx}{suffix}"] = round(w.get("units", 0))
+
+    unified_chart = sorted(all_gwn.values(), key=lambda r: r["global_week_number"])
+
+    # Cross-group analysis
+    cross_analysis = []
+    if len(groups_data) >= 2:
+        cross_analysis = _generate_cross_group_analysis(groups_data, weeks, threshold)
+
+    return {
+        "groups": groups_data,
+        "unified_chart": unified_chart,
+        "cross_analysis": cross_analysis,
+    }
+
+
+def _generate_cross_group_analysis(groups_data: list[dict], weeks: int, threshold: float) -> list[str]:
+    """Generate insight bullets comparing multiple RBP groups against each other."""
+    bullets = []
+    names = [g["name"] for g in groups_data]
+    summaries_cy = []
+    summaries_ya = []
+    for gd in groups_data:
+        d = gd["data"]
+        summaries_cy.append(d.get("summary_cy", {}))
+        summaries_ya.append(d.get("summary_ya", {}))
+
+    # Guard: need at least 2 groups with data
+    if len(summaries_cy) < 2 or not all(s.get("total_weeks") for s in summaries_cy):
+        return bullets
+
+    # ---- 1. Frequency comparison ----
+    freq_parts = []
+    for i, s in enumerate(summaries_cy):
+        freq_parts.append(f"{names[i]} ({s.get('promo_weeks', 0)} of {s.get('total_weeks', 0)} weeks, {s.get('pct_on_deal', 0):.1f}%)")
+    bullets.append(f"Promo frequency (CY): {'; '.join(freq_parts)}.")
+
+    # Identify most/least promoted
+    sorted_by_freq = sorted(range(len(summaries_cy)), key=lambda i: summaries_cy[i].get("pct_on_deal", 0), reverse=True)
+    most = sorted_by_freq[0]
+    least = sorted_by_freq[-1]
+    diff = summaries_cy[most].get("pct_on_deal", 0) - summaries_cy[least].get("pct_on_deal", 0)
+    if diff > 5:
+        bullets.append(
+            f"{names[most]} promotes {diff:.0f}pp more frequently than {names[least]} in the current period."
+        )
+
+    # ---- 2. Depth comparison ----
+    depth_parts = []
+    for i, s in enumerate(summaries_cy):
+        d_val = s.get("avg_promo_depth")
+        if d_val is not None:
+            depth_parts.append(f"{names[i]} ({d_val:.1f}% avg depth)")
+    if depth_parts:
+        bullets.append(f"Avg promo depth (CY): {'; '.join(depth_parts)}.")
+
+    # Deepest price points
+    deepest_parts = []
+    for i, s in enumerate(summaries_cy):
+        dp = s.get("deepest_promo_price")
+        dd = s.get("deepest_promo_depth")
+        if dp is not None:
+            deepest_parts.append(f"{names[i]} hit ${dp:.2f} ({dd:.1f}% off)")
+    if deepest_parts:
+        bullets.append(f"Deepest single-week price (CY): {'; '.join(deepest_parts)}.")
+
+    # ---- 3. Regular price comparison ----
+    reg_parts = []
+    for i, gd in enumerate(groups_data):
+        rp = gd["data"].get("regular_price")
+        if rp:
+            reg_parts.append(f"{names[i]} (${rp:.2f})")
+    if reg_parts:
+        bullets.append(f"Regular (non-promo) price: {'; '.join(reg_parts)}.")
+
+    # ---- 4. Timing overlap — weeks where multiple groups are simultaneously on promo ----
+    detail_lists_cy = []
+    for gd in groups_data:
+        promo_gwns = set()
+        for w in gd["data"].get("detail_cy", []):
+            if w.get("on_promo"):
+                promo_gwns.add(w["global_week_number"])
+        detail_lists_cy.append(promo_gwns)
+
+    if len(detail_lists_cy) >= 2:
+        overlap = detail_lists_cy[0]
+        for s in detail_lists_cy[1:]:
+            overlap = overlap & s
+        overlap_count = len(overlap)
+        total_wks = summaries_cy[0].get("total_weeks", 0)
+        if overlap_count > 0:
+            bullets.append(
+                f"All {len(groups_data)} groups were simultaneously on promo in {overlap_count} of {total_wks} CY weeks — "
+                f"suggesting coordinated promotional timing."
+            )
+        else:
+            bullets.append(
+                f"No weeks where all selected groups were simultaneously on promo in CY — "
+                f"promotional windows do not overlap."
+            )
+
+        # Pairwise overlaps if 3 groups
+        if len(detail_lists_cy) == 3:
+            for a in range(len(detail_lists_cy)):
+                for b in range(a + 1, len(detail_lists_cy)):
+                    pair_overlap = len(detail_lists_cy[a] & detail_lists_cy[b])
+                    if pair_overlap > 0:
+                        bullets.append(
+                            f"{names[a]} and {names[b]} overlapped on promo in {pair_overlap} CY weeks."
+                        )
+
+    # ---- 5. Sales mix comparison ----
+    mix_parts = []
+    for i, s in enumerate(summaries_cy):
+        pct = s.get("pct_sales_on_deal", 0)
+        mix_parts.append(f"{names[i]} ({pct:.1f}%)")
+    bullets.append(f"% of $ sales on deal (CY): {'; '.join(mix_parts)}.")
+
+    # Identify most promo-reliant
+    sorted_by_mix = sorted(range(len(summaries_cy)), key=lambda i: summaries_cy[i].get("pct_sales_on_deal", 0), reverse=True)
+    most_reliant = sorted_by_mix[0]
+    least_reliant = sorted_by_mix[-1]
+    mix_diff = summaries_cy[most_reliant].get("pct_sales_on_deal", 0) - summaries_cy[least_reliant].get("pct_sales_on_deal", 0)
+    if mix_diff > 5:
+        bullets.append(
+            f"{names[most_reliant]} is the most promo-dependent ({mix_diff:.0f}pp more deal-driven revenue than {names[least_reliant]})."
+        )
+
+    return bullets
+
+
 def get_import_history() -> list[dict]:
     db = get_db()
     rows = db.execute(

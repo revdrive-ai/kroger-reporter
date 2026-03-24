@@ -6,6 +6,7 @@ import BrandReport from './components/BrandReport'
 import MarketShareReport from './components/MarketShareReport'
 import BrandTrendsReport from './components/BrandTrendsReport'
 import PromotionsReport from './components/PromotionsReport'
+import PromoInteractionReport from './components/PromoInteractionReport'
 
 export default function App() {
   return (
@@ -19,6 +20,7 @@ export default function App() {
             <Route path="/brand-trends" element={<BrandTrendsReport />} />
             <Route path="/market-share" element={<MarketShareReport />} />
             <Route path="/promotions" element={<PromotionsReport />} />
+            <Route path="/promo-interaction" element={<PromoInteractionReport />} />
           </Route>
         </Routes>
       </BrowserRouter>

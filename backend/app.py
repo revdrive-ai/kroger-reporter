@@ -2,12 +2,12 @@ import os
 import webbrowser
 import threading
 
-from fastapi import FastAPI, UploadFile, File, Query
+from fastapi import FastAPI, UploadFile, File, Query, Request
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, FileResponse
 
 from .importer import import_csv
-from .reports import get_brand_yoy, get_market_share, get_brand_trends, get_status, get_import_history, get_rbp_groups, get_promotions_analysis
+from .reports import get_brand_yoy, get_market_share, get_brand_trends, get_status, get_import_history, get_rbp_groups, get_promotions_analysis, get_promo_interaction
 
 app = FastAPI(title="Kroger Sales Reporter")
 
@@ -55,6 +55,17 @@ async def promotions_report(
     return get_promotions_analysis(rbp_group, weeks, threshold)
 
 
+@app.get("/api/reports/promo-interaction")
+async def promo_interaction_report(
+    group1: str = Query(...),
+    group2: str = Query(None),
+    group3: str = Query(None),
+    weeks: int = Query(13, ge=1, le=208),
+    threshold: float = Query(7.0, ge=0, le=100),
+):
+    return get_promo_interaction(group1, group2, group3, weeks, threshold)
+
+
 @app.get("/api/import-history")
 async def import_history():
     return get_import_history()
@@ -64,7 +75,18 @@ async def import_history():
 if not os.environ.get("VERCEL"):
     frontend_dist = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "frontend", "dist")
     if os.path.isdir(frontend_dist):
-        app.mount("/", StaticFiles(directory=frontend_dist, html=True), name="frontend")
+        # Serve static assets (JS, CSS, images) from dist/assets
+        assets_dir = os.path.join(frontend_dist, "assets")
+        if os.path.isdir(assets_dir):
+            app.mount("/assets", StaticFiles(directory=assets_dir), name="assets")
+
+        # SPA catch-all: serve index.html for any non-API route
+        @app.get("/{full_path:path}")
+        async def spa_fallback(request: Request, full_path: str):
+            index_file = os.path.join(frontend_dist, "index.html")
+            if os.path.isfile(index_file):
+                return FileResponse(index_file)
+            return JSONResponse({"detail": "Not Found"}, status_code=404)
 
     @app.on_event("startup")
     async def open_browser():

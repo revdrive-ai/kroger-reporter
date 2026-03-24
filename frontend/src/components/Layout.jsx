@@ -1,6 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import { useEffect, useState } from 'react'
-import { Upload, BarChart3, PieChart, TrendingUp, Tag } from 'lucide-react'
+import { Upload, BarChart3, PieChart, TrendingUp, Tag, ArrowLeftRight } from 'lucide-react'
 
 const navItems = [
   { to: '/import', label: 'Import', icon: Upload },
@@ -8,6 +8,7 @@ const navItems = [
   { to: '/brand-trends', label: 'Brand Trends', icon: TrendingUp },
   { to: '/market-share', label: 'Market Share', icon: PieChart },
   { to: '/promotions', label: 'Promotions', icon: Tag },
+  { to: '/promo-interaction', label: 'Promo Interaction', icon: ArrowLeftRight },
 ]
 
 export default function Layout() {
