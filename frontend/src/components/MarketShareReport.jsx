@@ -62,11 +62,11 @@ export default function MarketShareReport() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-semibold text-navy-800">Market Share — Top 4 Brands</h2>
+        <h2 className="text-xl font-semibold text-taupe-900">Market Share — Top 4 Brands</h2>
         {weekLabel && (
           <div className="mt-1">
-            <p className="text-sm text-gray-500">Data through: {weekLabel}</p>
-            {dateRange && <p className="text-xs text-gray-400">{dateRange}</p>}
+            <p className="text-sm text-taupe-500">Data through: {weekLabel}</p>
+            {dateRange && <p className="text-xs text-taupe-400">{dateRange}</p>}
           </div>
         )}
       </div>
@@ -82,39 +82,39 @@ export default function MarketShareReport() {
       <div className="bg-white rounded-lg border border-gray-200 overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="bg-navy-800 text-white">
+            <tr className="bg-brand-700 text-white">
               <th className="px-4 py-2 text-left" rowSpan={2}>Brand</th>
-              <th colSpan={3} className="px-4 py-2 text-center border-l border-navy-600">
+              <th colSpan={3} className="px-4 py-2 text-center border-l border-brand-600">
                 <div>4-Week</div>
                 {windowRanges['4wk']?.cy && (
-                  <div className="text-[10px] font-normal text-navy-300 mt-0.5">{windowRanges['4wk'].cy}</div>
+                  <div className="text-[10px] font-normal text-brand-200 mt-0.5">{windowRanges['4wk'].cy}</div>
                 )}
               </th>
-              <th colSpan={3} className="px-4 py-2 text-center border-l border-navy-600">
+              <th colSpan={3} className="px-4 py-2 text-center border-l border-brand-600">
                 <div>52-Week</div>
                 {windowRanges['52wk']?.cy && (
-                  <div className="text-[10px] font-normal text-navy-300 mt-0.5">{windowRanges['52wk'].cy}</div>
+                  <div className="text-[10px] font-normal text-brand-200 mt-0.5">{windowRanges['52wk'].cy}</div>
                 )}
               </th>
             </tr>
-            <tr className="bg-navy-700 text-navy-200 text-xs">
-              <th className="px-4 py-1.5 text-right border-l border-navy-600">CY Share</th>
+            <tr className="bg-brand-800 text-brand-200 text-xs">
+              <th className="px-4 py-1.5 text-right border-l border-brand-600">CY Share</th>
               <th className="px-4 py-1.5 text-right">YA Share</th>
               <th className="px-4 py-1.5 text-right">&Delta; (pp)</th>
-              <th className="px-4 py-1.5 text-right border-l border-navy-600">CY Share</th>
+              <th className="px-4 py-1.5 text-right border-l border-brand-600">CY Share</th>
               <th className="px-4 py-1.5 text-right">YA Share</th>
               <th className="px-4 py-1.5 text-right">&Delta; (pp)</th>
             </tr>
           </thead>
           <tbody>
-            {data.map((row, i) => (
+            {data.map((row, idx) => (
               <tr
                 key={row.brand}
-                className={`border-b border-gray-100 hover:bg-gray-50 ${
-                  row.brand === 'All Other' ? 'bg-gray-50 font-medium' : ''
+                className={`border-b border-gray-100 hover:bg-brand-50 ${
+                  row.brand === 'All Other' ? 'bg-gray-50 font-medium' : idx % 2 === 1 ? 'bg-gray-50' : ''
                 }`}
               >
-                <td className="px-4 py-2.5 font-medium text-navy-800">{row.brand}</td>
+                <td className="px-4 py-2.5 font-medium text-taupe-900">{row.brand}</td>
                 <td className="px-4 py-2.5 text-right tabular-nums border-l border-gray-100">{fmtShare(row.cy_4wk_share)}</td>
                 <td className="px-4 py-2.5 text-right tabular-nums text-gray-500">{fmtShare(row.ya_4wk_share)}</td>
                 <td className={`px-4 py-2.5 text-right tabular-nums font-medium ${deltaColor(row.delta_4wk)}`}>
@@ -134,7 +134,7 @@ export default function MarketShareReport() {
       {/* Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-white rounded-lg border border-gray-200 p-4">
-          <h3 className="text-sm font-semibold text-navy-800 mb-4">4-Week Market Share</h3>
+          <h3 className="text-sm font-semibold text-taupe-900 mb-4">4-Week Market Share</h3>
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={chartData4wk} barCategoryGap="20%">
               <CartesianGrid strokeDasharray="3 3" vertical={false} />
@@ -142,14 +142,14 @@ export default function MarketShareReport() {
               <YAxis tick={{ fontSize: 11 }} tickFormatter={v => `${v}%`} />
               <Tooltip formatter={(v) => `${v.toFixed(1)}%`} />
               <Legend />
-              <Bar dataKey="CY Share" fill="#273c69" radius={[3, 3, 0, 0]} />
-              <Bar dataKey="YA Share" fill="#8da2cf" radius={[3, 3, 0, 0]} />
+              <Bar dataKey="CY Share" fill="#A62B23" radius={[3, 3, 0, 0]} />
+              <Bar dataKey="YA Share" fill="#c3bdb7" radius={[3, 3, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
 
         <div className="bg-white rounded-lg border border-gray-200 p-4">
-          <h3 className="text-sm font-semibold text-navy-800 mb-4">52-Week Market Share</h3>
+          <h3 className="text-sm font-semibold text-taupe-900 mb-4">52-Week Market Share</h3>
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={chartData52wk} barCategoryGap="20%">
               <CartesianGrid strokeDasharray="3 3" vertical={false} />
@@ -157,8 +157,8 @@ export default function MarketShareReport() {
               <YAxis tick={{ fontSize: 11 }} tickFormatter={v => `${v}%`} />
               <Tooltip formatter={(v) => `${v.toFixed(1)}%`} />
               <Legend />
-              <Bar dataKey="CY Share" fill="#273c69" radius={[3, 3, 0, 0]} />
-              <Bar dataKey="YA Share" fill="#8da2cf" radius={[3, 3, 0, 0]} />
+              <Bar dataKey="CY Share" fill="#A62B23" radius={[3, 3, 0, 0]} />
+              <Bar dataKey="YA Share" fill="#c3bdb7" radius={[3, 3, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>

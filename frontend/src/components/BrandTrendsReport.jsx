@@ -6,10 +6,10 @@ import {
 import { Info, ChevronDown, ChevronUp } from 'lucide-react'
 
 const PERIOD_COLORS = {
-  '4wk':  '#0d1423',
-  '13wk': '#273c69',
-  '26wk': '#6783bf',
-  '52wk': '#b3c1df',
+  '4wk':  '#A62B23',
+  '13wk': '#8a2620',
+  '26wk': '#5D5752',
+  '52wk': '#c3bdb7',
 }
 
 const fmtYoy = (val) => {
@@ -33,11 +33,11 @@ const CustomTooltip = ({ active, payload, label }) => {
   if (!active || !payload?.length) return null
   return (
     <div className="bg-white border border-gray-200 rounded shadow-lg p-3 text-xs">
-      <p className="font-semibold text-navy-800 mb-1">{label}</p>
+      <p className="font-semibold text-taupe-900 mb-1">{label}</p>
       {payload.map((p, i) => (
         <div key={i} className="flex items-center gap-2">
           <div className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: p.fill || p.color }} />
-          <span className="text-gray-600">{p.name}:</span>
+          <span className="text-taupe-600">{p.name}:</span>
           <span className={`font-medium ${p.value >= 0 ? 'text-green-700' : 'text-red-700'}`}>
             {p.value != null ? `${p.value >= 0 ? '+' : ''}${p.value.toFixed(1)}%` : 'N/A'}
           </span>
@@ -86,7 +86,6 @@ export default function BrandTrendsReport() {
     )
   }
 
-  // Chart data: one entry per brand, with keys for each period
   const chartData = data.map(d => ({
     brand: d.brand,
     '4-Week': d.yoy_4wk,
@@ -97,13 +96,12 @@ export default function BrandTrendsReport() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div>
-        <h2 className="text-xl font-semibold text-navy-800">Brand Trends — Top 4</h2>
+        <h2 className="text-xl font-semibold text-taupe-900">Brand Trends — Top 4</h2>
         {weekLabel && (
           <div className="mt-1">
-            <p className="text-sm text-gray-500">Data through: {weekLabel}</p>
-            {dateRange && <p className="text-xs text-gray-400">{dateRange}</p>}
+            <p className="text-sm text-taupe-500">Data through: {weekLabel}</p>
+            {dateRange && <p className="text-xs text-taupe-400">{dateRange}</p>}
           </div>
         )}
       </div>
@@ -117,8 +115,8 @@ export default function BrandTrendsReport() {
 
       {/* Bar Chart */}
       <div className="bg-white rounded-lg border border-gray-200 p-4">
-        <h3 className="text-sm font-semibold text-navy-800 mb-1">YoY % Change by Rolling Period</h3>
-        <p className="text-xs text-gray-400 mb-4">Bars above zero = growth, below = decline. Compare the shape across periods to see momentum.</p>
+        <h3 className="text-sm font-semibold text-taupe-900 mb-1">YoY % Change by Rolling Period</h3>
+        <p className="text-xs text-taupe-400 mb-4">Bars above zero = growth, below = decline. Compare the shape across periods to see momentum.</p>
         <ResponsiveContainer width="100%" height={380}>
           <BarChart data={chartData} barCategoryGap="15%">
             <CartesianGrid strokeDasharray="3 3" vertical={false} />
@@ -136,7 +134,7 @@ export default function BrandTrendsReport() {
             <Tooltip content={<CustomTooltip />} />
             <Legend
               wrapperStyle={{ fontSize: 12, paddingTop: 8 }}
-              formatter={(value) => <span className="text-gray-700">{value}</span>}
+              formatter={(value) => <span className="text-taupe-700">{value}</span>}
             />
             <ReferenceLine y={0} stroke="#9ca3af" strokeWidth={1.5} />
             <Bar dataKey="4-Week" fill={PERIOD_COLORS['4wk']} radius={[3, 3, 0, 0]}>
@@ -159,24 +157,24 @@ export default function BrandTrendsReport() {
       <div className="bg-white rounded-lg border border-gray-200 overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="bg-navy-800 text-white">
+            <tr className="bg-brand-700 text-white">
               <th className="px-4 py-2 text-left">Brand</th>
-              <th className="px-4 py-2 text-right border-l border-navy-600">
+              <th className="px-4 py-2 text-right border-l border-brand-600">
                 <div>4-Wk YoY</div>
                 {windowRanges['4wk']?.cy && (
-                  <div className="text-[10px] font-normal text-navy-300 mt-0.5">{windowRanges['4wk'].cy}</div>
+                  <div className="text-[10px] font-normal text-brand-200 mt-0.5">{windowRanges['4wk'].cy}</div>
                 )}
               </th>
-              <th className="px-4 py-2 text-right border-l border-navy-600">13-Wk YoY</th>
-              <th className="px-4 py-2 text-right border-l border-navy-600">26-Wk YoY</th>
-              <th className="px-4 py-2 text-right border-l border-navy-600">52-Wk YoY</th>
-              <th className="px-4 py-2 text-right border-l border-navy-600">4-Wk $ Change</th>
+              <th className="px-4 py-2 text-right border-l border-brand-600">13-Wk YoY</th>
+              <th className="px-4 py-2 text-right border-l border-brand-600">26-Wk YoY</th>
+              <th className="px-4 py-2 text-right border-l border-brand-600">52-Wk YoY</th>
+              <th className="px-4 py-2 text-right border-l border-brand-600">4-Wk $ Change</th>
             </tr>
           </thead>
           <tbody>
-            {data.map(row => (
-              <tr key={row.brand} className="border-b border-gray-100 hover:bg-gray-50">
-                <td className="px-4 py-2.5 font-medium text-navy-800">{row.brand}</td>
+            {data.map((row, idx) => (
+              <tr key={row.brand} className={`border-b border-gray-100 hover:bg-brand-50 ${idx % 2 === 1 ? 'bg-gray-50' : ''}`}>
+                <td className="px-4 py-2.5 font-medium text-taupe-900">{row.brand}</td>
                 <td className={`px-4 py-2.5 text-right tabular-nums font-medium border-l border-gray-100 ${yoyColor(row.yoy_4wk)}`}>
                   {fmtYoy(row.yoy_4wk)}
                 </td>
@@ -196,7 +194,7 @@ export default function BrandTrendsReport() {
             ))}
             {/* Category total row */}
             <tr className="bg-gray-50 border-t-2 border-gray-300 font-medium">
-              <td className="px-4 py-2.5 text-navy-800">Category Total</td>
+              <td className="px-4 py-2.5 text-taupe-900">Category Total</td>
               <td className={`px-4 py-2.5 text-right tabular-nums border-l border-gray-100 ${yoyColor(category.yoy_4wk)}`}>
                 {fmtYoy(category.yoy_4wk)}
               </td>
@@ -218,31 +216,27 @@ export default function BrandTrendsReport() {
       </div>
 
       {/* Analysis */}
-      <div className="bg-navy-50 border border-navy-200 rounded-lg p-5">
-        <h3 className="text-sm font-semibold text-navy-800 mb-3">Analysis</h3>
-
-        {/* Bullets (always shown) */}
-        <ul className="space-y-2 text-sm text-navy-700">
+      <div className="bg-brand-50 border border-brand-200 rounded-lg p-5">
+        <h3 className="text-sm font-semibold text-taupe-900 mb-3">Analysis</h3>
+        <ul className="space-y-2 text-sm text-taupe-700">
           {analysis.bullets.map((bullet, i) => (
             <li key={i} className="flex items-start gap-2">
-              <span className="text-navy-400 mt-1 flex-shrink-0">&#8226;</span>
+              <span className="text-brand-400 mt-1 flex-shrink-0">&#8226;</span>
               <span>{bullet}</span>
             </li>
           ))}
         </ul>
-
-        {/* Toggle for detailed view */}
         {analysis.detail && (
           <div className="mt-4">
             <button
               onClick={() => setShowDetail(!showDetail)}
-              className="flex items-center gap-1 text-xs font-medium text-navy-500 hover:text-navy-700 transition-colors"
+              className="flex items-center gap-1 text-xs font-medium text-brand-700 hover:text-brand-900 transition-colors"
             >
               {showDetail ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
               {showDetail ? 'Hide detailed analysis' : 'Show detailed analysis'}
             </button>
             {showDetail && (
-              <p className="mt-3 text-sm text-navy-600 leading-relaxed border-t border-navy-200 pt-3">
+              <p className="mt-3 text-sm text-taupe-600 leading-relaxed border-t border-brand-200 pt-3">
                 {analysis.detail}
               </p>
             )}

@@ -23,45 +23,61 @@ export default function Layout() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <nav className="bg-navy-800 text-white shadow-lg">
+      {/* Top nav bar */}
+      <nav className="bg-white border-b border-gray-200 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-14">
-            <div className="flex items-center gap-8">
-              <h1 className="text-lg font-semibold tracking-tight">Kroger Sales Reporter</h1>
-              <div className="flex gap-1">
+          <div className="flex items-center justify-between h-16">
+            <div className="flex items-center gap-10">
+              {/* Logo + title */}
+              <div className="flex items-center gap-3">
+                <img
+                  src="https://bgfoods.com/wp-content/uploads/svgexport-1.png"
+                  alt="B&G Foods"
+                  className="h-10 w-auto"
+                />
+                <div className="hidden sm:block border-l border-gray-200 pl-3">
+                  <span className="text-sm font-semibold text-taupe-900 tracking-wide">Kroger Sales Reporter</span>
+                </div>
+              </div>
+
+              {/* Nav links */}
+              <div className="flex gap-0.5">
                 {navItems.map(({ to, label, icon: Icon }) => (
                   <NavLink
                     key={to}
                     to={to}
                     className={({ isActive }) =>
-                      `flex items-center gap-1.5 px-3 py-2 rounded text-sm font-medium transition-colors ${
+                      `flex items-center gap-1.5 px-3 py-2 text-xs font-semibold uppercase tracking-wider transition-colors border-b-2 ${
                         isActive
-                          ? 'bg-navy-600 text-white'
-                          : 'text-navy-200 hover:bg-navy-700 hover:text-white'
+                          ? 'border-brand-700 text-brand-700'
+                          : 'border-transparent text-taupe-500 hover:text-brand-700 hover:border-brand-200'
                       }`
                     }
                   >
-                    <Icon size={16} />
+                    <Icon size={14} />
                     {label}
                   </NavLink>
                 ))}
               </div>
             </div>
+
+            {/* Status info */}
             {status && status.total_weeks > 0 && (
-              <div className="text-sm text-navy-200 text-right">
-                <div>
-                  Data through: <span className="text-white font-medium">{status.latest_week_label}</span>
-                  <span className="mx-2 text-navy-400">|</span>
+              <div className="text-right hidden lg:block">
+                <div className="text-xs text-taupe-500">
+                  Data through: <span className="text-taupe-900 font-medium">{status.latest_week_label}</span>
+                  <span className="mx-2 text-gray-300">|</span>
                   {status.total_weeks} weeks loaded
                 </div>
                 {status.current_week_date_range && (
-                  <div className="text-navy-300 text-xs">{status.current_week_date_range}</div>
+                  <div className="text-[11px] text-taupe-400">{status.current_week_date_range}</div>
                 )}
               </div>
             )}
           </div>
         </div>
       </nav>
+
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <Outlet />
       </main>
