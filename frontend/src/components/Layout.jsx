@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import { useEffect, useState } from 'react'
-import { Upload, BarChart3, PieChart, TrendingUp, Tag, ArrowLeftRight } from 'lucide-react'
+import { Upload, BarChart3, PieChart, TrendingUp, Tag, ArrowLeftRight, ChevronDown } from 'lucide-react'
+import { useTheme } from '../ThemeContext'
 
 const navItems = [
   { to: '/import', label: 'Import', icon: Upload },
@@ -13,6 +14,8 @@ const navItems = [
 
 export default function Layout() {
   const [status, setStatus] = useState(null)
+  const [brandOpen, setBrandOpen] = useState(false)
+  const { logo, navLogo, name, themes, themeKey, setTheme } = useTheme()
 
   useEffect(() => {
     fetch('/api/status')
@@ -28,13 +31,35 @@ export default function Layout() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center gap-10">
-              {/* Logo + title */}
-              <div className="flex items-center gap-3">
-                <img
-                  src="https://bgfoods.com/wp-content/uploads/svgexport-1.png"
-                  alt="B&G Foods"
-                  className="h-10 w-auto"
-                />
+              {/* Brand selector + logo */}
+              <div className="relative flex items-center gap-3">
+                <button
+                  onClick={() => setBrandOpen(!brandOpen)}
+                  className="flex items-center gap-2 px-2 py-1.5 rounded-md hover:bg-gray-100 transition-colors"
+                >
+                  <img src={navLogo || logo} alt={name} className="h-10 w-auto" />
+                  <ChevronDown size={14} className="text-taupe-400" />
+                </button>
+                {brandOpen && (
+                  <>
+                    <div className="fixed inset-0 z-30" onClick={() => setBrandOpen(false)} />
+                    <div className="absolute left-0 top-full mt-1 z-40 bg-white border border-gray-200 rounded-lg shadow-lg py-1 min-w-[200px]">
+                      {themes.map(t => (
+                        <button
+                          key={t.key}
+                          onClick={() => { setTheme(t.key); setBrandOpen(false) }}
+                          className={`w-full flex items-center gap-3 px-3 py-2.5 text-left text-sm hover:bg-gray-50 transition-colors ${
+                            t.key === themeKey ? 'bg-brand-50 font-medium' : ''
+                          }`}
+                        >
+                          <img src={t.logo} alt={t.name} className="h-7 w-auto" />
+                          <span className="text-taupe-900">{t.name}</span>
+                          {t.key === themeKey && <span className="ml-auto text-brand-700 text-xs">Active</span>}
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
                 <div className="hidden sm:block border-l border-gray-200 pl-3">
                   <span className="text-sm font-semibold text-taupe-900 tracking-wide">Kroger Sales Reporter</span>
                 </div>

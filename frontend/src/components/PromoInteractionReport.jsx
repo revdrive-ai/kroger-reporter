@@ -4,12 +4,7 @@ import {
   ResponsiveContainer, CartesianGrid, ReferenceLine
 } from 'recharts'
 import { ChevronDown, ChevronUp } from 'lucide-react'
-
-const GROUP_COLORS = [
-  { solid: '#A62B23', light: '#ec7a74', name: 'Burgundy' },
-  { solid: '#5D5752', light: '#a8a099', name: 'Taupe' },
-  { solid: '#15803d', light: '#4ade80', name: 'Green' },
-]
+import { useTheme } from '../ThemeContext'
 
 const PRESET_WEEKS = [4, 13, 26, 52]
 
@@ -24,7 +19,7 @@ const formatDate = (dateStr) => {
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 }
 
-const CustomTooltip = ({ active, payload, groupNames, chartView }) => {
+const CustomTooltip = ({ active, payload, groupNames, chartView, groupColors }) => {
   if (!active || !payload?.length) return null
   const d = payload[0]?.payload
   if (!d) return null
@@ -40,7 +35,7 @@ const CustomTooltip = ({ active, payload, groupNames, chartView }) => {
         const units = d[`units_g${i}_cy`]
         if (val == null && units == null) return null
         return (
-          <div key={i} className="mt-1" style={{ color: GROUP_COLORS[i].solid }}>
+          <div key={i} className="mt-1" style={{ color: groupColors[i]?.solid }}>
             <p className="font-medium">{name}</p>
             {val != null && (
               <p className="ml-2">
@@ -58,6 +53,7 @@ const CustomTooltip = ({ active, payload, groupNames, chartView }) => {
 }
 
 export default function PromoInteractionReport() {
+  const { groupColors: GROUP_COLORS } = useTheme()
   const [rbpGroups, setRbpGroups] = useState([])
   const [group1, setGroup1] = useState('')
   const [group2, setGroup2] = useState('')
@@ -274,7 +270,7 @@ export default function PromoInteractionReport() {
                     domain={[0, 'auto']}
                     label={{ value: 'Units', angle: 90, position: 'insideRight', offset: -5, fontSize: 10, fill: '#9ca3af' }}
                   />
-                  <Tooltip content={<CustomTooltip groupNames={groupNames} chartView={chartView} />} />
+                  <Tooltip content={<CustomTooltip groupNames={groupNames} chartView={chartView} groupColors={GROUP_COLORS} />} />
 
                   {activeGroups.map((name, i) => (
                     <Bar

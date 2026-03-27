@@ -4,13 +4,7 @@ import {
   ResponsiveContainer, CartesianGrid, ReferenceLine, Cell
 } from 'recharts'
 import { Info, ChevronDown, ChevronUp } from 'lucide-react'
-
-const PERIOD_COLORS = {
-  '4wk':  '#A62B23',
-  '13wk': '#8a2620',
-  '26wk': '#5D5752',
-  '52wk': '#c3bdb7',
-}
+import { useTheme } from '../ThemeContext'
 
 const fmtYoy = (val) => {
   if (val == null) return 'N/A'
@@ -48,6 +42,13 @@ const CustomTooltip = ({ active, payload, label }) => {
 }
 
 export default function BrandTrendsReport() {
+  const { chartColors } = useTheme()
+  const PERIOD_COLORS = {
+    '4wk':  chartColors.primary,
+    '13wk': chartColors.secondary,
+    '26wk': chartColors.tertiary,
+    '52wk': chartColors.quaternary,
+  }
   const [data, setData] = useState([])
   const [category, setCategory] = useState({})
   const [analysis, setAnalysis] = useState({ bullets: [], detail: '' })

@@ -4,6 +4,7 @@ import {
   ResponsiveContainer, CartesianGrid, ReferenceLine, ReferenceArea, Scatter
 } from 'recharts'
 import { Info } from 'lucide-react'
+import { useTheme } from '../ThemeContext'
 
 const fmt = (val) => {
   if (val == null) return 'N/A'
@@ -55,6 +56,7 @@ const CustomChartTooltip = ({ active, payload }) => {
 }
 
 export default function PromotionsReport() {
+  const { chartColors } = useTheme()
   const [rbpGroups, setRbpGroups] = useState([])
   const [selectedGroup, setSelectedGroup] = useState('')
   const [weeks, setWeeks] = useState(13)
@@ -369,9 +371,9 @@ export default function PromotionsReport() {
                     <ReferenceArea
                       x1={cyBounds.start}
                       x2={cyBounds.end}
-                      fill="#fce4e4"
+                      fill={chartColors.bgTint}
                       fillOpacity={0.5}
-                      label={{ value: 'Current Year', position: 'insideTopLeft', fontSize: 10, fill: '#A62B23' }}
+                      label={{ value: 'Current Year', position: 'insideTopLeft', fontSize: 10, fill: chartColors.primary }}
                     />
                   )}
                   <ReferenceLine
@@ -391,14 +393,14 @@ export default function PromotionsReport() {
                   <Line
                     type="monotone"
                     dataKey="weighted_avg_price"
-                    stroke="#A62B23"
+                    stroke={chartColors.primary}
                     strokeWidth={2}
                     dot={(props) => {
                       const { cx, cy, payload } = props
                       if (payload.on_promo) {
                         return <circle cx={cx} cy={cy} r={4} fill="#f59e0b" stroke="#d97706" strokeWidth={1} />
                       }
-                      return <circle cx={cx} cy={cy} r={2} fill="#A62B23" stroke="none" />
+                      return <circle cx={cx} cy={cy} r={2} fill={chartColors.primary} stroke="none" />
                     }}
                     activeDot={{ r: 5 }}
                     name="Avg Price"

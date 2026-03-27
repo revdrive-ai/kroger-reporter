@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, CartesianGrid } from 'recharts'
 import { Info } from 'lucide-react'
+import { useTheme } from '../ThemeContext'
 
 const fmtShare = (val) => `${val.toFixed(1)}%`
 
@@ -14,6 +15,7 @@ const deltaColor = (val) => {
 }
 
 export default function MarketShareReport() {
+  const { chartColors } = useTheme()
   const [data, setData] = useState([])
   const [notes, setNotes] = useState([])
   const [weekLabel, setWeekLabel] = useState('')
@@ -142,8 +144,8 @@ export default function MarketShareReport() {
               <YAxis tick={{ fontSize: 11 }} tickFormatter={v => `${v}%`} />
               <Tooltip formatter={(v) => `${v.toFixed(1)}%`} />
               <Legend />
-              <Bar dataKey="CY Share" fill="#A62B23" radius={[3, 3, 0, 0]} />
-              <Bar dataKey="YA Share" fill="#c3bdb7" radius={[3, 3, 0, 0]} />
+              <Bar dataKey="CY Share" fill={chartColors.primary} radius={[3, 3, 0, 0]} />
+              <Bar dataKey="YA Share" fill={chartColors.quaternary} radius={[3, 3, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -157,8 +159,8 @@ export default function MarketShareReport() {
               <YAxis tick={{ fontSize: 11 }} tickFormatter={v => `${v}%`} />
               <Tooltip formatter={(v) => `${v.toFixed(1)}%`} />
               <Legend />
-              <Bar dataKey="CY Share" fill="#A62B23" radius={[3, 3, 0, 0]} />
-              <Bar dataKey="YA Share" fill="#c3bdb7" radius={[3, 3, 0, 0]} />
+              <Bar dataKey="CY Share" fill={chartColors.primary} radius={[3, 3, 0, 0]} />
+              <Bar dataKey="YA Share" fill={chartColors.quaternary} radius={[3, 3, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>

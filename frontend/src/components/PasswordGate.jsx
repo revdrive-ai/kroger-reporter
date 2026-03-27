@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Lock } from 'lucide-react'
+import { useTheme } from '../ThemeContext'
 
 const PASS_HASH = '0e4b76642cc52c56af4352d672e7ada2c59fd99880945a3e30bc95d76f215c53'
 
@@ -11,6 +12,7 @@ async function sha256(message) {
 }
 
 export default function PasswordGate({ children }) {
+  const { logo, name } = useTheme()
   const [authed, setAuthed] = useState(() => sessionStorage.getItem('kr_auth') === '1')
   const [password, setPassword] = useState('')
   const [error, setError] = useState(false)
@@ -38,8 +40,8 @@ export default function PasswordGate({ children }) {
       <div className="bg-white rounded-lg border border-gray-200 shadow-lg p-8 w-full max-w-sm">
         <div className="flex flex-col items-center mb-6">
           <img
-            src="https://bgfoods.com/wp-content/uploads/svgexport-1.png"
-            alt="B&G Foods"
+            src={logo}
+            alt={name}
             className="h-14 w-auto mb-4"
           />
           <div className="bg-brand-700 rounded-full p-3 mb-3">
