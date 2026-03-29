@@ -3,13 +3,7 @@ import {
   ComposedChart, Line, Bar, XAxis, YAxis, Tooltip, Legend,
   ResponsiveContainer, CartesianGrid, ReferenceLine
 } from 'recharts'
-import { ChevronDown, ChevronUp } from 'lucide-react'
-
-const GROUP_COLORS = [
-  { solid: '#273c69', light: '#7889ad', name: 'Navy' },
-  { solid: '#c2410c', light: '#fb923c', name: 'Orange' },
-  { solid: '#15803d', light: '#4ade80', name: 'Green' },
-]
+import { useTheme } from '../ThemeContext'
 
 const PRESET_WEEKS = [4, 13, 26, 52]
 
@@ -24,23 +18,23 @@ const formatDate = (dateStr) => {
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 }
 
-const CustomTooltip = ({ active, payload, groupNames, chartView }) => {
+const CustomTooltip = ({ active, payload, groupNames, chartView, groupColors }) => {
   if (!active || !payload?.length) return null
   const d = payload[0]?.payload
   if (!d) return null
   return (
-    <div className="bg-white border border-gray-200 rounded shadow-lg p-3 text-xs max-w-xs">
-      <p className="font-semibold text-navy-800 mb-1">
+    <div className="bg-white border border-slate-200 rounded-sm shadow-lg p-3 text-xs max-w-xs">
+      <p className="font-semibold text-slate-900 mb-1">
         {d.week_start_date ? formatDate(d.week_start_date) : d.week_label}
       </p>
-      <p className="text-gray-400 text-[10px] mb-1">{d.week_label}</p>
+      <p className="text-slate-400 text-[10px] mb-1">{d.week_label}</p>
       {groupNames.map((name, i) => {
         const key = chartView === 'price' ? `price_g${i}_cy` : `depth_g${i}_cy`
         const val = d[key]
         const units = d[`units_g${i}_cy`]
         if (val == null && units == null) return null
         return (
-          <div key={i} className="mt-1" style={{ color: GROUP_COLORS[i].solid }}>
+          <div key={i} className="mt-1" style={{ color: groupColors[i]?.solid }}>
             <p className="font-medium">{name}</p>
             {val != null && (
               <p className="ml-2">
@@ -48,7 +42,7 @@ const CustomTooltip = ({ active, payload, groupNames, chartView }) => {
               </p>
             )}
             {units != null && (
-              <p className="ml-2 text-gray-500">{Math.round(units).toLocaleString()} units</p>
+              <p className="ml-2 text-slate-500">{Math.round(units).toLocaleString()} units</p>
             )}
           </div>
         )
@@ -58,6 +52,7 @@ const CustomTooltip = ({ active, payload, groupNames, chartView }) => {
 }
 
 export default function PromoInteractionReport() {
+  const { groupColors: GROUP_COLORS } = useTheme()
   const [rbpGroups, setRbpGroups] = useState([])
   const [group1, setGroup1] = useState('')
   const [group2, setGroup2] = useState('')
@@ -123,26 +118,24 @@ export default function PromoInteractionReport() {
     setExpandedAnalysis(prev => ({ ...prev, [key]: !prev[key] }))
   }
 
-  if (groupsLoading) return <div className="text-center py-12 text-gray-500">Loading...</div>
-  if (rbpGroups.length === 0) return <div className="text-center py-12 text-gray-500">No data available. Import a CSV file first.</div>
+  if (groupsLoading) return <div className="text-center py-12 text-slate-500">Loading...</div>
+  if (rbpGroups.length === 0) return <div className="text-center py-12 text-slate-500">No data available. Import a CSV file first.</div>
 
   const d = reportData
   const activeGroups = [group1, group2, group3].filter(Boolean)
   const groupNames = activeGroups
 
-  // Filter chart to CY only
   const chart = (d?.unified_chart || []).filter(p => p.in_cy)
 
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-semibold text-navy-800">Promo Interaction Analysis</h2>
-        <p className="text-sm text-gray-500 mt-1">Compare promotional patterns across up to 3 RBP groups</p>
+        <h2 className="font-headline text-2xl font-extrabold tracking-tight text-slate-900">Promo Interaction Analysis</h2>
+        <p className="text-sm text-slate-500 mt-1">Compare promotional patterns across up to 3 RBP groups</p>
       </div>
 
       {/* Controls */}
-      <div className="bg-white rounded-lg border border-gray-200 p-4 space-y-4">
-        {/* Row 1: Group selectors */}
+      <div className="bg-white rounded-sm border border-slate-200 shadow-sm p-4 space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {[
             { label: 'Group 1', value: group1, setter: setGroup1, required: true, colorIdx: 0 },
@@ -154,11 +147,11 @@ export default function PromoInteractionReport() {
                 className="w-3 h-3 rounded-full flex-shrink-0"
                 style={{ backgroundColor: GROUP_COLORS[colorIdx].solid }}
               />
-              <label className="text-sm font-medium text-navy-800 whitespace-nowrap">{label}:</label>
+              <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 whitespace-nowrap">{label}:</label>
               <select
                 value={value}
                 onChange={e => setter(e.target.value)}
-                className="border border-gray-300 rounded px-2 py-1.5 text-sm flex-1 min-w-0 focus:outline-none focus:ring-2 focus:ring-navy-400"
+                className="border border-slate-200 rounded-sm px-2 py-1.5 text-sm flex-1 min-w-0 focus:outline-none focus:ring-2 focus:ring-brand-400"
               >
                 {!required && <option value="">None</option>}
                 {rbpGroups.map(g => <option key={g} value={g}>{g}</option>)}
@@ -167,19 +160,18 @@ export default function PromoInteractionReport() {
           ))}
         </div>
 
-        {/* Row 2: Week interval only (threshold removed) */}
         <div className="flex flex-wrap items-center gap-6">
           <div className="flex items-center gap-2">
-            <span className="text-sm font-medium text-navy-800">Weeks:</span>
-            <div className="inline-flex rounded-md border border-gray-300 overflow-hidden">
+            <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Weeks:</span>
+            <div className="inline-flex rounded-sm border border-slate-200 overflow-hidden">
               {PRESET_WEEKS.map(w => (
                 <button
                   key={w}
                   onClick={() => handlePresetWeek(w)}
-                  className={`px-3 py-1.5 text-sm font-medium border-r border-gray-300 last:border-r-0 transition-colors ${
+                  className={`px-3 py-1.5 text-xs font-bold uppercase tracking-widest border-r border-slate-200 last:border-r-0 transition-colors ${
                     weeks === w && customWeeks === ''
-                      ? 'bg-navy-700 text-white'
-                      : 'bg-white text-gray-700 hover:bg-gray-50'
+                      ? 'bg-brand-700 text-white'
+                      : 'bg-white text-slate-700 hover:bg-slate-50'
                   }`}
                 >
                   {w}
@@ -193,14 +185,13 @@ export default function PromoInteractionReport() {
               placeholder="Custom"
               value={customWeeks}
               onChange={e => handleCustomWeeks(e.target.value)}
-              className="border border-gray-300 rounded px-2 py-1.5 text-sm w-20 focus:outline-none focus:ring-2 focus:ring-navy-400"
+              className="border border-slate-200 rounded-sm px-2 py-1.5 text-sm w-20 focus:outline-none focus:ring-2 focus:ring-brand-400"
             />
           </div>
         </div>
 
-        {/* Per-group metadata */}
         {d?.groups && (
-          <div className="flex flex-wrap gap-6 text-xs text-gray-500 border-t border-gray-100 pt-3">
+          <div className="flex flex-wrap gap-6 text-xs text-slate-500 border-t border-slate-100 pt-3">
             {d.groups.map((g, i) => (
               <div key={i} className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full" style={{ backgroundColor: GROUP_COLORS[i].solid }} />
@@ -215,18 +206,17 @@ export default function PromoInteractionReport() {
         )}
       </div>
 
-      {loading && <div className="text-center py-8 text-gray-500">Loading analysis...</div>}
+      {loading && <div className="text-center py-8 text-slate-500">Loading analysis...</div>}
 
       {!loading && d && (
         <>
-          {/* Chart — CY only */}
           {chart.length > 0 && (
-            <div className="bg-white rounded-lg border border-gray-200 p-4">
+            <div className="bg-white rounded-sm border border-slate-200 shadow-sm p-4">
               <div className="flex items-center justify-between mb-1">
-                <h3 className="text-sm font-semibold text-navy-800">
+                <h3 className="font-headline text-sm font-bold text-slate-900">
                   {chartView === 'price' ? 'Weighted Avg Price Over Time' : 'Promo Depth (% Off Regular) Over Time'}
                 </h3>
-                <div className="inline-flex rounded-md border border-gray-300 overflow-hidden">
+                <div className="inline-flex rounded-sm border border-slate-200 overflow-hidden">
                   {[
                     { key: 'price', label: 'Price' },
                     { key: 'depth', label: 'Depth %' },
@@ -234,8 +224,8 @@ export default function PromoInteractionReport() {
                     <button
                       key={key}
                       onClick={() => setChartView(key)}
-                      className={`px-3 py-1 text-xs font-medium border-r border-gray-300 last:border-r-0 transition-colors ${
-                        chartView === key ? 'bg-navy-700 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'
+                      className={`px-3 py-1 text-xs font-bold uppercase tracking-widest border-r border-slate-200 last:border-r-0 transition-colors ${
+                        chartView === key ? 'bg-brand-700 text-white' : 'bg-white text-slate-700 hover:bg-slate-50'
                       }`}
                     >
                       {label}
@@ -243,7 +233,7 @@ export default function PromoInteractionReport() {
                   ))}
                 </div>
               </div>
-              <p className="text-xs text-gray-400 mb-4">
+              <p className="text-xs text-slate-400 mb-4">
                 Lines = {chartView === 'price' ? 'weighted avg price' : 'promo depth %'} (left axis). Stacked bars = unit volume (right axis).
               </p>
               <ResponsiveContainer width="100%" height={460}>
@@ -262,7 +252,6 @@ export default function PromoInteractionReport() {
                     }}
                     interval={Math.max(0, Math.floor(chart.length / 14) - 1)}
                   />
-                  {/* Left Y-axis: Price or Depth */}
                   <YAxis
                     yAxisId="left"
                     tick={{ fontSize: 11 }}
@@ -272,7 +261,6 @@ export default function PromoInteractionReport() {
                     }
                     domain={chartView === 'price' ? ['auto', 'auto'] : [0, 'auto']}
                   />
-                  {/* Right Y-axis: Units */}
                   <YAxis
                     yAxisId="right"
                     orientation="right"
@@ -281,9 +269,8 @@ export default function PromoInteractionReport() {
                     domain={[0, 'auto']}
                     label={{ value: 'Units', angle: 90, position: 'insideRight', offset: -5, fontSize: 10, fill: '#9ca3af' }}
                   />
-                  <Tooltip content={<CustomTooltip groupNames={groupNames} chartView={chartView} />} />
+                  <Tooltip content={<CustomTooltip groupNames={groupNames} chartView={chartView} groupColors={GROUP_COLORS} />} />
 
-                  {/* Stacked bars for units (rendered first so lines draw on top) */}
                   {activeGroups.map((name, i) => (
                     <Bar
                       key={`bar-${i}`}
@@ -299,7 +286,6 @@ export default function PromoInteractionReport() {
                     />
                   ))}
 
-                  {/* Per-group reference lines (price view only) */}
                   {chartView === 'price' && d.groups.map((g, i) => (
                     <ReferenceLine
                       key={`reg-${i}`}
@@ -312,7 +298,6 @@ export default function PromoInteractionReport() {
                     />
                   ))}
 
-                  {/* Lines for each group — CY only */}
                   {activeGroups.map((name, i) => {
                     const cyKey = chartView === 'price' ? `price_g${i}_cy` : `depth_g${i}_cy`
                     return (
@@ -341,12 +326,12 @@ export default function PromoInteractionReport() {
 
           {/* Cross-Group Analysis */}
           {d.cross_analysis && d.cross_analysis.length > 0 && (
-            <div className="bg-navy-50 border border-navy-200 rounded-lg p-5">
-              <h3 className="text-sm font-semibold text-navy-800 mb-3">Cross-Group Comparison</h3>
-              <ul className="space-y-2 text-sm text-navy-700">
+            <div className="bg-brand-50 border border-brand-200 rounded-sm p-5">
+              <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-3">Cross-Group Comparison</h3>
+              <ul className="space-y-2 text-sm text-slate-700">
                 {d.cross_analysis.map((bullet, i) => (
                   <li key={i} className="flex items-start gap-2">
-                    <span className="text-navy-400 mt-1 flex-shrink-0">&#8226;</span>
+                    <span className="text-brand-400 mt-1 flex-shrink-0">&#8226;</span>
                     <span>{bullet}</span>
                   </li>
                 ))}
@@ -360,10 +345,10 @@ export default function PromoInteractionReport() {
             if (analysis.length === 0) return null
             const isExpanded = expandedAnalysis[g.name] !== false
             return (
-              <div key={i} className="border rounded-lg overflow-hidden" style={{ borderColor: GROUP_COLORS[i].solid + '40' }}>
+              <div key={i} className="border rounded-sm overflow-hidden" style={{ borderColor: GROUP_COLORS[i].solid + '40' }}>
                 <button
                   onClick={() => toggleAnalysis(g.name)}
-                  className="w-full flex items-center justify-between px-5 py-3 text-left"
+                  className="w-full flex items-center justify-between px-5 py-3 text-left transition-colors"
                   style={{ backgroundColor: GROUP_COLORS[i].solid + '10' }}
                 >
                   <div className="flex items-center gap-2">
@@ -372,11 +357,11 @@ export default function PromoInteractionReport() {
                       {g.name} — CY vs YA Analysis
                     </h3>
                   </div>
-                  {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                  <span className="material-symbols-outlined text-base">{isExpanded ? 'expand_less' : 'expand_more'}</span>
                 </button>
                 {isExpanded && (
                   <div className="px-5 py-4">
-                    <ul className="space-y-2 text-sm text-gray-700">
+                    <ul className="space-y-2 text-sm text-slate-700">
                       {analysis.map((bullet, j) => (
                         <li key={j} className="flex items-start gap-2">
                           <span style={{ color: GROUP_COLORS[i].solid }} className="mt-1 flex-shrink-0">&#8226;</span>

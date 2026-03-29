@@ -7,19 +7,37 @@ export default {
   theme: {
     extend: {
       colors: {
-        navy: {
-          50: '#f0f3f9',
-          100: '#d9e0ef',
-          200: '#b3c1df',
-          300: '#8da2cf',
-          400: '#6783bf',
-          500: '#4164af',
-          600: '#34508c',
-          700: '#273c69',
-          800: '#1a2846',
-          900: '#0d1423',
-        }
-      }
+        brand: {
+          50:  'var(--brand-50)',
+          100: 'var(--brand-100)',
+          200: 'var(--brand-200)',
+          300: 'var(--brand-300)',
+          400: 'var(--brand-400)',
+          500: 'var(--brand-500)',
+          600: 'var(--brand-600)',
+          700: 'var(--brand-700)',
+          800: 'var(--brand-800)',
+          900: 'var(--brand-900)',
+          950: 'var(--brand-950)',
+        },
+        taupe: {
+          50:  'var(--taupe-50)',
+          100: 'var(--taupe-100)',
+          200: 'var(--taupe-200)',
+          300: 'var(--taupe-300)',
+          400: 'var(--taupe-400)',
+          500: 'var(--taupe-500)',
+          600: 'var(--taupe-600)',
+          700: 'var(--taupe-700)',
+          800: 'var(--taupe-800)',
+          900: 'var(--taupe-900)',
+        },
+      },
+      fontFamily: {
+        headline: ['Manrope', 'system-ui', 'sans-serif'],
+        sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
+        serif: ['var(--font-serif)', 'Georgia', 'serif'],
+      },
     },
   },
   plugins: [],

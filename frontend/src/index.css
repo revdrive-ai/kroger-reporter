@@ -1,3 +1,76 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  /* B&G Foods Theme (default) */
+  [data-theme="bg-foods"],
+  :root {
+    --brand-50:  #fdf2f2;
+    --brand-100: #fce4e4;
+    --brand-200: #f9cccb;
+    --brand-300: #f4a8a5;
+    --brand-400: #ec7a74;
+    --brand-500: #d94f48;
+    --brand-600: #c7362f;
+    --brand-700: #A62B23;
+    --brand-800: #8a2620;
+    --brand-900: #732521;
+    --brand-950: #21070D;
+
+    --taupe-50:  #f7f6f5;
+    --taupe-100: #edebe9;
+    --taupe-200: #dbd7d3;
+    --taupe-300: #c3bdb7;
+    --taupe-400: #a8a099;
+    --taupe-500: #5D5752;
+    --taupe-600: #4E4C4D;
+    --taupe-700: #3d3a39;
+    --taupe-800: #2e2c2b;
+    --taupe-900: #1F2124;
+
+    --font-sans: 'DM Sans';
+    --font-serif: 'Libre Baskerville';
+  }
+
+  /* Green Giant Theme */
+  [data-theme="green-giant"] {
+    --brand-50:  #f0faf1;
+    --brand-100: #dcf5de;
+    --brand-200: #b8eabc;
+    --brand-300: #8BCB8F;
+    --brand-400: #6bbf70;
+    --brand-500: #4aa550;
+    --brand-600: #3a8a40;
+    --brand-700: #2e6e33;
+    --brand-800: #265a2a;
+    --brand-900: #1f4a23;
+    --brand-950: #0f2912;
+
+    --taupe-50:  #f5f6f7;
+    --taupe-100: #e8eaeb;
+    --taupe-200: #d1d5d7;
+    --taupe-300: #adb3b7;
+    --taupe-400: #838a8f;
+    --taupe-500: #5c6369;
+    --taupe-600: #4a5157;
+    --taupe-700: #3d4348;
+    --taupe-800: #32373c;
+    --taupe-900: #282d31;
+
+    --font-sans: 'Inter';
+    --font-serif: 'Inter';
+  }
+
+  body {
+    font-family: var(--font-sans), system-ui, sans-serif;
+    color: var(--taupe-900);
+    background-color: #f7f9fb;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, .font-headline {
+    font-family: 'Manrope', system-ui, sans-serif;
+  }
+}
