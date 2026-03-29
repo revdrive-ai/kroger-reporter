@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react'
 import { BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, CartesianGrid } from 'recharts'
-import { Info } from 'lucide-react'
 import { useTheme } from '../ThemeContext'
 
 const fmtShare = (val) => `${val.toFixed(1)}%`
@@ -38,12 +37,12 @@ export default function MarketShareReport() {
   }, [])
 
   if (loading) {
-    return <div className="text-center py-12 text-gray-500">Loading report...</div>
+    return <div className="text-center py-12 text-slate-500">Loading report...</div>
   }
 
   if (data.length === 0) {
     return (
-      <div className="text-center py-12 text-gray-500">
+      <div className="text-center py-12 text-slate-500">
         No data available. Import a CSV file first.
       </div>
     )
@@ -64,24 +63,24 @@ export default function MarketShareReport() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-semibold text-taupe-900">Market Share — Top 4 Brands</h2>
+        <h2 className="font-headline text-2xl font-extrabold tracking-tight text-slate-900">Market Share — Top 4 Brands</h2>
         {weekLabel && (
           <div className="mt-1">
-            <p className="text-sm text-taupe-500">Data through: {weekLabel}</p>
-            {dateRange && <p className="text-xs text-taupe-400">{dateRange}</p>}
+            <p className="text-sm text-slate-500">Data through: {weekLabel}</p>
+            {dateRange && <p className="text-xs text-slate-400">{dateRange}</p>}
           </div>
         )}
       </div>
 
       {notes.length > 0 && (
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 flex items-start gap-2 text-sm text-blue-800">
-          <Info size={16} className="mt-0.5 flex-shrink-0" />
+        <div className="bg-blue-50 border border-blue-200 rounded-sm p-3 flex items-start gap-2 text-sm text-blue-800">
+          <span className="material-symbols-outlined text-base mt-0.5 flex-shrink-0">info</span>
           <div>{notes.map((n, i) => <p key={i}>{n}</p>)}</div>
         </div>
       )}
 
       {/* Table */}
-      <div className="bg-white rounded-lg border border-gray-200 overflow-x-auto">
+      <div className="bg-white rounded-sm border border-slate-200 shadow-sm overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="bg-brand-700 text-white">
@@ -112,18 +111,18 @@ export default function MarketShareReport() {
             {data.map((row, idx) => (
               <tr
                 key={row.brand}
-                className={`border-b border-gray-100 hover:bg-brand-50 ${
-                  row.brand === 'All Other' ? 'bg-gray-50 font-medium' : idx % 2 === 1 ? 'bg-gray-50' : ''
+                className={`border-b border-slate-100 hover:bg-slate-50 transition-colors ${
+                  row.brand === 'All Other' ? 'bg-slate-50 font-medium' : idx % 2 === 1 ? 'bg-slate-50/50' : ''
                 }`}
               >
-                <td className="px-4 py-2.5 font-medium text-taupe-900">{row.brand}</td>
-                <td className="px-4 py-2.5 text-right tabular-nums border-l border-gray-100">{fmtShare(row.cy_4wk_share)}</td>
-                <td className="px-4 py-2.5 text-right tabular-nums text-gray-500">{fmtShare(row.ya_4wk_share)}</td>
+                <td className="px-4 py-2.5 font-medium text-slate-900">{row.brand}</td>
+                <td className="px-4 py-2.5 text-right tabular-nums border-l border-slate-100">{fmtShare(row.cy_4wk_share)}</td>
+                <td className="px-4 py-2.5 text-right tabular-nums text-slate-500">{fmtShare(row.ya_4wk_share)}</td>
                 <td className={`px-4 py-2.5 text-right tabular-nums font-medium ${deltaColor(row.delta_4wk)}`}>
                   {fmtDelta(row.delta_4wk)}
                 </td>
-                <td className="px-4 py-2.5 text-right tabular-nums border-l border-gray-100">{fmtShare(row.cy_52wk_share)}</td>
-                <td className="px-4 py-2.5 text-right tabular-nums text-gray-500">{fmtShare(row.ya_52wk_share)}</td>
+                <td className="px-4 py-2.5 text-right tabular-nums border-l border-slate-100">{fmtShare(row.cy_52wk_share)}</td>
+                <td className="px-4 py-2.5 text-right tabular-nums text-slate-500">{fmtShare(row.ya_52wk_share)}</td>
                 <td className={`px-4 py-2.5 text-right tabular-nums font-medium ${deltaColor(row.delta_52wk)}`}>
                   {fmtDelta(row.delta_52wk)}
                 </td>
@@ -135,8 +134,8 @@ export default function MarketShareReport() {
 
       {/* Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white rounded-lg border border-gray-200 p-4">
-          <h3 className="text-sm font-semibold text-taupe-900 mb-4">4-Week Market Share</h3>
+        <div className="bg-white rounded-sm border border-slate-200 shadow-sm p-4">
+          <h3 className="font-headline text-sm font-bold text-slate-900 mb-4">4-Week Market Share</h3>
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={chartData4wk} barCategoryGap="20%">
               <CartesianGrid strokeDasharray="3 3" vertical={false} />
@@ -150,8 +149,8 @@ export default function MarketShareReport() {
           </ResponsiveContainer>
         </div>
 
-        <div className="bg-white rounded-lg border border-gray-200 p-4">
-          <h3 className="text-sm font-semibold text-taupe-900 mb-4">52-Week Market Share</h3>
+        <div className="bg-white rounded-sm border border-slate-200 shadow-sm p-4">
+          <h3 className="font-headline text-sm font-bold text-slate-900 mb-4">52-Week Market Share</h3>
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={chartData52wk} barCategoryGap="20%">
               <CartesianGrid strokeDasharray="3 3" vertical={false} />

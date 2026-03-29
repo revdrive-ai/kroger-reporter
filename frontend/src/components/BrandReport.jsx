@@ -5,7 +5,6 @@ import {
   getSortedRowModel,
   flexRender,
 } from '@tanstack/react-table'
-import { ArrowUpDown, Info } from 'lucide-react'
 
 const fmt = (val) => {
   if (val == null) return '$0'
@@ -19,7 +18,7 @@ const fmtYoy = (val) => {
 }
 
 const yoyColor = (val) => {
-  if (val == null) return 'text-gray-400'
+  if (val == null) return 'text-slate-400'
   return val >= 0 ? 'text-green-700' : 'text-red-700'
 }
 
@@ -60,7 +59,7 @@ export default function BrandReport() {
       {
         accessorKey: 'name',
         header: groupBy === 'brand' ? 'Brand' : 'Segment',
-        cell: ({ getValue }) => <span className="font-medium text-taupe-900">{getValue()}</span>,
+        cell: ({ getValue }) => <span className="font-medium text-slate-900">{getValue()}</span>,
         size: 180,
       },
     ]
@@ -77,7 +76,7 @@ export default function BrandReport() {
         id: `ya_${p.key}`,
         accessorFn: (row) => row[`ya_${p.key}`],
         header: `${p.label} YA`,
-        cell: ({ getValue }) => <span className="tabular-nums text-gray-500">{fmt(getValue())}</span>,
+        cell: ({ getValue }) => <span className="tabular-nums text-slate-500">{fmt(getValue())}</span>,
         meta: { group: p.label },
       })
       cols.push({
@@ -105,12 +104,12 @@ export default function BrandReport() {
   })
 
   if (loading) {
-    return <div className="text-center py-12 text-gray-500">Loading report...</div>
+    return <div className="text-center py-12 text-slate-500">Loading report...</div>
   }
 
   if (data.length === 0) {
     return (
-      <div className="text-center py-12 text-gray-500">
+      <div className="text-center py-12 text-slate-500">
         No data available. Import a CSV file first.
       </div>
     )
@@ -120,29 +119,29 @@ export default function BrandReport() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-semibold text-taupe-900">Rolling Period YoY Report</h2>
+          <h2 className="font-headline text-2xl font-extrabold tracking-tight text-slate-900">Rolling Period YoY Report</h2>
           {weekLabel && (
             <div className="mt-1">
-              <p className="text-sm text-taupe-500">Data through: {weekLabel}</p>
-              {dateRange && <p className="text-xs text-taupe-400">{dateRange}</p>}
+              <p className="text-sm text-slate-500">Data through: {weekLabel}</p>
+              {dateRange && <p className="text-xs text-slate-400">{dateRange}</p>}
             </div>
           )}
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-sm text-taupe-500">Group by:</span>
-          <div className="inline-flex rounded-md border border-gray-300 overflow-hidden">
+          <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Group by:</span>
+          <div className="inline-flex rounded-sm border border-slate-200 overflow-hidden">
             <button
               onClick={() => setGroupBy('brand')}
-              className={`px-3 py-1.5 text-sm font-medium ${
-                groupBy === 'brand' ? 'bg-brand-700 text-white' : 'bg-white text-taupe-700 hover:bg-gray-50'
+              className={`px-3 py-1.5 text-xs font-bold uppercase tracking-widest transition-colors ${
+                groupBy === 'brand' ? 'bg-brand-700 text-white' : 'bg-white text-slate-700 hover:bg-slate-50'
               }`}
             >
               Brand
             </button>
             <button
               onClick={() => setGroupBy('segment')}
-              className={`px-3 py-1.5 text-sm font-medium border-l border-gray-300 ${
-                groupBy === 'segment' ? 'bg-brand-700 text-white' : 'bg-white text-taupe-700 hover:bg-gray-50'
+              className={`px-3 py-1.5 text-xs font-bold uppercase tracking-widest border-l border-slate-200 transition-colors ${
+                groupBy === 'segment' ? 'bg-brand-700 text-white' : 'bg-white text-slate-700 hover:bg-slate-50'
               }`}
             >
               Segment
@@ -152,13 +151,13 @@ export default function BrandReport() {
       </div>
 
       {notes.length > 0 && (
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 flex items-start gap-2 text-sm text-blue-800">
-          <Info size={16} className="mt-0.5 flex-shrink-0" />
+        <div className="bg-blue-50 border border-blue-200 rounded-sm p-3 flex items-start gap-2 text-sm text-blue-800">
+          <span className="material-symbols-outlined text-base mt-0.5 flex-shrink-0">info</span>
           <div>{notes.map((n, i) => <p key={i}>{n}</p>)}</div>
         </div>
       )}
 
-      <div className="bg-white rounded-lg border border-gray-200 overflow-x-auto">
+      <div className="bg-white rounded-sm border border-slate-200 shadow-sm overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             {/* Group headers */}
@@ -190,12 +189,12 @@ export default function BrandReport() {
           </thead>
           <tbody>
             {table.getRowModel().rows.map((row, rowIdx) => (
-              <tr key={row.id} className={`border-b border-gray-100 hover:bg-brand-50 ${rowIdx % 2 === 1 ? 'bg-gray-50' : ''}`}>
+              <tr key={row.id} className={`border-b border-slate-100 hover:bg-slate-50 transition-colors ${rowIdx % 2 === 1 ? 'bg-slate-50/50' : ''}`}>
                 {row.getVisibleCells().map((cell, i) => (
                   <td
                     key={cell.id}
                     className={`px-3 py-2 whitespace-nowrap ${i > 0 ? 'text-right' : 'text-left'} ${
-                      i > 0 && (i - 1) % 3 === 0 ? 'border-l border-gray-100' : ''
+                      i > 0 && (i - 1) % 3 === 0 ? 'border-l border-slate-100' : ''
                     }`}
                   >
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}

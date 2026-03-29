@@ -34,6 +34,7 @@ export default {
         },
       },
       fontFamily: {
+        headline: ['Manrope', 'system-ui', 'sans-serif'],
         sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
         serif: ['var(--font-serif)', 'Georgia', 'serif'],
       },
